@@ -761,3 +761,10 @@ index 8123b61..c69e5e4 100644
 Retest a particular packit task:
 --------------------------------
 /packit test --labels centos-stream-9-x86_64
+
+Keylime webtool:
+----------------
+# Run backend with database:
+sudo sh -c 'RUST_LOG=DEBUG DATABASE_URL=sqlite://./keylime.db cargo run'
+# Run backend with database and OIDC URL:
+OIDC_ISSUER_URL=http://localhost:8081/realms/demo JWT_SECRET="$(openssl rand -hex 32)" DATABASE_URL=sqlite://./keylime.db RUST_LOG=info cargo run
