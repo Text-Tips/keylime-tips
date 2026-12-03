@@ -762,9 +762,35 @@ Retest a particular packit task:
 --------------------------------
 /packit test --labels centos-stream-9-x86_64
 
+Test a variant:
+---------------
+/packit test -i full (Keylime)
+/packit test -i pkcs11 (Clevis)
+
 Keylime webtool:
 ----------------
 # Run backend with database:
 sudo sh -c 'RUST_LOG=DEBUG DATABASE_URL=sqlite://./keylime.db cargo run'
 # Run backend with database and OIDC URL:
 OIDC_ISSUER_URL=http://localhost:8081/realms/demo JWT_SECRET="$(openssl rand -hex 32)" DATABASE_URL=sqlite://./keylime.db RUST_LOG=info cargo run
+# Run with certificate revocation information
+NOTIFICATIONS_REVOCATION_CERT=test-data/revocation_cert.pem OIDC_ISSUER_URL=http://localhost:8081/realms/demo JWT_SECRET="$(openssl rand -hex 32)" DATABASE_URL=sqlite://./keylime.db RUST_LOG=info cargo run
+
+# Generating Notifications in Keylime Dashboard
+# 1. One-time: generate the local dev keypair + signed sample envelopes
+bash test-data/generate_notification_fixtures.sh
+# 2. Start the backend with SR-031 verification wired to that cert
+NOTIFICATIONS_REVOCATION_CERT=test-data/revocation_cert.pem \
+DATABASE_URL=sqlite://./keylime-dev.db \
+KEYLIME_VERIFIER_URL=http://localhost:3000 \
+KEYLIME_REGISTRAR_URL=http://localhost:3001 \
+RUST_LOG=info cargo run
+Then feed it (webhook path):
+curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+  -H "Content-Type: application/json" \
+  -d @test-data/notification-samples/envelope-1.json \
+  http://localhost:8080/api/integrations/notifications/revocation
+# → 202
+
+curl -s http://localhost:8080/api/alerts/notifications | jq '.data.total_items'   # → 1
+curl -s http://localhost:8080/api/kpis | jq '.data.revocation_events_24h'        # → 1
