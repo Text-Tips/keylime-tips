@@ -132,6 +132,10 @@ Check registration status for a UID:
 ------------------------------------
 sudo keylime_tenant -c regstatus -u b0acd25f-2205-4c37-932d-e8f99a8d39ef
 
+Check agent status for a UID:
+------------------------------------
+sudo keylime_tenant -c cvlist -u b0acd25f-2205-4c37-932d-e8f99a8d39ef
+
 Install packages for registrar:
 -------------------------------
 alembic tornado pyasn1 pyasn1-modules
